@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Cowork Workshop — Supachoke Academy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{font-family:'Sarabun',sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:#FDF0E8;color:#1F2937}
+  .glass{background:rgba(255,255,255,0.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.6)}
+  .orange-grad{background:linear-gradient(135deg,#FB923C,#F97316)}
+  .orange-text{color:#F97316}
+  .btn-primary{background:linear-gradient(135deg,#FB923C,#F97316);color:#fff;border:none;border-radius:12px;padding:12px 24px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(249,115,22,.35);transition:all .2s}
+  .btn-primary:hover{box-shadow:0 6px 20px rgba(249,115,22,.5);transform:translateY(-2px)}
+  .btn-ghost{background:#fff;color:#374151;border:1px solid #FED7AA;border-radius:12px;padding:12px 24px;font-weight:600;cursor:pointer;transition:all .2s}
+  .btn-ghost:hover{background:#FEF3C7;color:#EA580C}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;cursor:pointer;transition:all .15s;color:#374151;font-size:.9rem}
+  .nav-item:hover:not(.active){background:#FEF3C7;color:#EA580C}
+  .nav-item.active{background:linear-gradient(135deg,#FB923C,#F97316);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(249,115,22,.3)}
+  .mod-card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:all .25s;cursor:pointer;border:2px solid transparent}
+  .mod-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(249,115,22,.18);border-color:#FED7AA}
+  .pill{font-size:.72rem;font-weight:600;padding:3px 12px;border-radius:999px}
+  .bg-peach{background:#FDF0E8}
+  .scroll-thin::-webkit-scrollbar{width:6px}
+  .scroll-thin::-webkit-scrollbar-thumb{background:#FDBA74;border-radius:999px}
+  .fade-in{animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .check-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0}
+  .lesson-body h3{font-size:1.15rem;font-weight:700;color:#1F2937;margin:24px 0 10px}
+  .lesson-body p{color:#374151;line-height:1.85;margin-bottom:12px}
+  .lesson-body ul{margin:8px 0 16px 4px}
+  .lesson-body li{color:#374151;line-height:1.8;margin-bottom:8px;padding-left:26px;position:relative}
+  .lesson-body li:before{content:'';position:absolute;left:6px;top:11px;width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#FB923C,#F97316)}
+  .callout{border-radius:16px;padding:18px 20px;margin:18px 0;border-left:5px solid #F97316;background:#FFF7ED}
+  .callout.lab{border-left-color:#0F766E;background:#F0FDFA}
+  .callout.tip{border-left-color:#7C3AED;background:#FAF5FF}
+  .quiz-opt{display:block;width:100%;text-align:left;padding:14px 18px;border:2px solid #FED7AA;border-radius:14px;margin-bottom:10px;cursor:pointer;background:#fff;transition:all .15s;font-size:.95rem}
+  .quiz-opt:hover{border-color:#F97316;background:#FFF7ED}
+  .quiz-opt.sel{border-color:#F97316;background:#FFEDD5}
+  .quiz-opt.correct{border-color:#059669;background:#D1FAE5}
+  .quiz-opt.wrong{border-color:#DC2626;background:#FEE2E2}
+  .progress-track{background:#FEE9D6;border-radius:999px;height:10px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#FDBA74,#F97316);transition:width .5s}
+  [v-cloak]{display:none}
+  @media(max-width:860px){.sidebar-wrap{display:none}.sidebar-wrap.open{display:block;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.3)}}
+</style>
+</head>
+<body>
+<div id="app" class="min-h-screen flex flex-col"></div>
+
+<script>
+/* ============================================================
+   Supachoke Academy — Claude Cowork Workshop
+   Single-file e-learning webapp
+============================================================ */
+
+// ---- safe storage (localStorage for GitHub Pages, in-memory fallback) ----
+const store={mem:{},get(k){try{return localStorage.getItem(k)}catch(e){return this.mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}}};
+const KEY='supachoke_cowork_v1';
+function loadState(){try{return JSON.parse(store.get(KEY))||{}}catch(e){return{}}}
+function saveState(s){store.set(KEY,JSON.stringify(s))}
+let state=Object.assign({done:[],quizScore:null,name:''},loadState());
+
+// ---- course content ----
+const COURSE={
+  title:'Claude Cowork Workshop',
+  subtitle:'เปลี่ยน Claude ให้เป็น “เพื่อนร่วมงาน” ที่ลงมือทำกับไฟล์จริงบนเครื่องคุณ',
+  modules:[
+    {id:'m1',icon:'🤝',dur:'20 นาที',title:'รู้จัก Claude Cowork',
+     goal:['เข้าใจว่า Cowork คืออะไร และต่างจาก Chat / Claude Code อย่างไร','รู้จัก “Task Loop” หัวใจการทำงานของ Cowork','เห็นภาพประเภทงานที่ Cowork ช่วยได้'],
+     body:`<h3>Cowork คืออะไร?</h3>
+<p><b>Claude Cowork</b> คือ Claude ที่ทำงาน <b>โดยตรงกับไฟล์ โฟลเดอร์ และแอปบนเครื่องคุณ</b> — อ่าน แก้ไข และสร้างผลลัพธ์ออกมาจริง ไม่ใช่แค่บอกวิธีทำ</p>
+<p>ถ้า <b>Chat</b> คือ “การสนทนา” → <b>Cowork คือ “การนั่งทำงานด้วยกัน”</b> คุณบอกว่าอยากได้อะไร Claude วางแผนและลงมือทำ ส่วนคุณคอยบังคับทิศ (steer) ระหว่างทาง</p>
+<h3>Chat vs Cowork vs Code</h3>
+<ul>
+<li><b>Chat</b> — ถาม-ตอบ ระดมไอเดีย ร่างข้อความ (ไม่แตะไฟล์บนเครื่อง)</li>
+<li><b>Cowork</b> — ทำงานกับไฟล์จริง เหมาะกับ knowledge worker ที่ไม่ต้องเขียนโค้ด</li>
+<li><b>Claude Code</b> — เน้นงานพัฒนาซอฟต์แวร์ในเทอร์มินัล สำหรับนักพัฒนา</li>
+</ul>
+<h3>Task Loop — วงจรการทำงาน</h3>
+<p>หัวใจของ Cowork คือลูป 4 จังหวะ: <b>สั่งงาน → Claude วางแผน → ลงมือทำทีละขั้น → คุณ steer</b> แล้ววนซ้ำจนได้ผลลัพธ์ที่ต้องการ</p>
+<h3>ตัวอย่างงานที่ Cowork เก่ง</h3>
+<ul>
+<li>จัดระเบียบโฟลเดอร์รก ๆ และเปลี่ยนชื่อไฟล์เป็นชุด</li>
+<li>แปลง PDF หรือภาพสกรีนช็อตให้เป็นตาราง Excel ที่สะอาด</li>
+<li>ร่างสไลด์นำเสนอจากบันทึกการประชุมแบบดิบ ๆ</li>
+<li>สรุปรายงานหลายฉบับให้เหลือเอกสารเดียว</li>
+</ul>
+<div class="callout">💡 <b>แนวคิดสำคัญ:</b> Cowork ไม่ได้แค่ “บอก” วิธีทำ แต่ “ลงมือทำให้เสร็จ” โดยเข้าถึงไฟล์ในโฟลเดอร์ที่คุณอนุญาต</div>`},
+
+    {id:'m2',icon:'⚙️',dur:'25 นาที',title:'ติดตั้งและตั้งค่าให้ปลอดภัย',
+     goal:['ติดตั้ง Claude Desktop และเข้าสู่ระบบได้','สร้างโฟลเดอร์ sandbox ให้ Cowork ทำงานอย่างปลอดภัย','เข้าใจระบบ Permissions และการเลือก model'],
+     body:`<h3>สิ่งที่ต้องเตรียม</h3>
+<ul>
+<li>บัญชี <b>Claude Pro หรือ Max</b> ที่ใช้งานได้</li>
+<li>แอป <b>Claude Desktop</b> (เพราะ Cowork ทำงานในสภาพแวดล้อมเดสก์ท็อป)</li>
+<li>โฟลเดอร์ว่างสำหรับใช้เป็น <b>“sandbox”</b> ในการฝึก</li>
+</ul>
+<h3>โฟลเดอร์ Sandbox คืออะไร</h3>
+<p>Sandbox คือโฟลเดอร์ที่คุณกำหนดให้ Claude เข้าถึงได้ <b>เท่านั้น</b> เป็นการจำกัดขอบเขตให้ Cowork ทำงานกับไฟล์ได้อย่างปลอดภัย โดยไม่ไปยุ่งกับไฟล์สำคัญส่วนอื่นของเครื่อง</p>
+<h3>ระบบ Permissions</h3>
+<p>ก่อน Cowork จะทำอะไรกับเครื่อง มันจะ <b>ขออนุญาต</b> คุณเป็นผู้ตัดสินใจว่าจะให้สิทธิ์ อ่าน / เขียน / รันคำสั่ง ระดับไหน — ควรเริ่มจากให้สิทธิ์น้อยที่สุดเท่าที่งานต้องการ</p>
+<h3>การเลือก Model</h3>
+<p>เลือก model ให้เหมาะกับงาน: งานซับซ้อนหลายขั้นตอนใช้ model ที่ทรงพลังกว่า ส่วนงานเล็ก ๆ รวดเร็วเลือก model ที่เร็วและประหยัดได้</p>
+<div class="callout lab">🧪 <b>Lab 1 — ตั้งค่า Sandbox</b><br>สร้างโฟลเดอร์ชื่อ <code>cowork-practice</code> ใส่ไฟล์ทดสอบ 3–4 ไฟล์ จากนั้นเชื่อมให้ Cowork เข้าถึงโฟลเดอร์นี้ แล้วลองสั่งให้ “อ่านและสรุปว่ามีไฟล์อะไรบ้าง”</div>`},
+
+    {id:'m3',icon:'🚀',dur:'35 นาที',title:'รันงานแรกแบบครบวงจร',
+     goal:['เขียนคำสั่งงานที่ดี โดยเน้น “ผลลัพธ์ที่อยากได้”','สังเกตวิธีที่ Claude วางแผนและทำงานทีละขั้น','ฝึกการ steer ระหว่างทาง'],
+     body:`<h3>เขียนคำสั่งงานที่ดี</h3>
+<p>เคล็ดลับสำคัญ: <b>บอก “ผลลัพธ์ที่อยากได้” ไม่ใช่ขั้นตอนการทำทีละสเต็ป</b> ปล่อยให้ Claude คิดวิธีเอง เช่น</p>
+<ul>
+<li>❌ “เปิดไฟล์ A, คัดลอกคอลัมน์ 2, วางลงไฟล์ B...”</li>
+<li>✅ “รวมยอดขายจากไฟล์ทั้ง 3 เดือนนี้ ทำเป็นตารางสรุปรายเดือนพร้อมกราฟ”</li>
+</ul>
+<h3>ดู Claude วางแผน</h3>
+<p>เมื่อรับงาน Cowork จะ <b>วางแผนเป็นขั้นตอน</b> แล้วลงมือทำทีละ step คุณจะเห็นว่ามันกำลังอ่านไฟล์ไหน ทำอะไร และกำลังจะทำอะไรต่อ</p>
+<h3>การ Steer ระหว่างทาง</h3>
+<p>คุณไม่ต้องรอจนจบ — ระหว่างที่ Cowork ทำงาน คุณสามารถ <b>หยุด แก้ไข หรือเปลี่ยนทิศ</b> ได้ตลอด เช่น “เปลี่ยนให้เรียงตามวันที่แทน” หรือ “ข้ามไฟล์ที่เป็นไฟล์ร่างไป”</p>
+<div class="callout lab">🧪 <b>Lab 2 — จัดระเบียบโฟลเดอร์</b><br>สั่งให้ Cowork จัดไฟล์ในโฟลเดอร์ฝึกเข้าโฟลเดอร์ย่อยตามประเภท และเปลี่ยนชื่อไฟล์ให้เป็นรูปแบบเดียวกัน เช่น <code>YYYY-MM-DD_ชื่องาน</code> แล้วลอง steer กลางทางให้เปลี่ยนรูปแบบชื่อ</div>
+<div class="callout tip">⭐ <b>ทิป:</b> ถ้าผลลัพธ์ยังไม่ตรงใจ อย่าเพิ่งสั่งใหม่ทั้งหมด ลองบอกแก้เฉพาะจุด Cowork จะปรับต่อจากของเดิม</div>`},
+
+    {id:'m4',icon:'🧩',dur:'30 นาที',title:'การให้บริบท (Context)',
+     goal:['เข้าใจว่าบริบทคือหัวใจที่กำหนดคุณภาพผลลัพธ์','จัดโครงสร้างโปรเจกต์ให้ Cowork ทำงานง่าย','ให้ context มากพอ แต่ไม่รก'],
+     body:`<h3>บริบทคือหัวใจ</h3>
+<p>คุณภาพงานของ Cowork ขึ้นกับ <b>บริบทที่คุณให้</b> — ไฟล์และโฟลเดอร์ที่อนุญาตให้เข้าถึงคือ “วัตถุดิบ” ในการคิด ยิ่งบริบทตรงและจัดดี ผลลัพธ์ยิ่งแม่น</p>
+<h3>จัดโครงสร้างโปรเจกต์</h3>
+<ul>
+<li>แยกไฟล์ <b>input</b> (วัตถุดิบ) กับ <b>output</b> (ผลงาน) คนละโฟลเดอร์</li>
+<li>ตั้งชื่อไฟล์ให้สื่อความ Cowork จะเข้าใจได้เร็วขึ้น</li>
+<li>มีไฟล์ note สั้น ๆ อธิบายว่าโปรเจกต์นี้คืออะไร ช่วยให้ Cowork ตั้งต้นถูก</li>
+</ul>
+<h3>มากพอ แต่ไม่รก</h3>
+<p>ให้เฉพาะไฟล์ที่เกี่ยวข้องกับงานนั้น การโยนทุกอย่างเข้าไปทำให้ Cowork เสียสมาธิและช้าลง — เลือกบริบทเหมือนเลือกของขึ้นโต๊ะทำงาน</p>
+<div class="callout lab">🧪 <b>Lab 3 — สรุปหลายไฟล์เป็นรายงานเดียว</b><br>ใส่เอกสาร 4–5 ไฟล์ (เช่น บันทึกประชุม/รายงานย่อย) ลงโฟลเดอร์ แล้วสั่งให้ Cowork “สรุปประเด็นหลัก ข้อตกลง และสิ่งที่ต้องทำต่อ ออกมาเป็นเอกสารเดียว”</div>`},
+
+    {id:'m5',icon:'🔌',dur:'40 นาที',title:'ปรับแต่งให้เป็นของคุณ: Plugins & Skills',
+     goal:['ใช้ Plugins สำหรับงานซ้ำ ๆ ให้ได้ผลลัพธ์มาตรฐานเดียวกัน','รู้จัก Skills ที่สอน Cowork ให้ทำงานเฉพาะทางของคุณ','ตั้ง Scheduled Tasks ให้งานรันเองตามเวลา'],
+     body:`<h3>Plugins — คำสั่งสำเร็จรูป</h3>
+<p><b>Plugins</b> คือคำสั่งสำเร็จรูปสำหรับงานที่ทำบ่อย เช่น สรุปการประชุม ร่างคอนเทนต์ วิเคราะห์คู่แข่ง เรียกใช้ด้วยคำสั่งสั้น ๆ แล้วได้โครงผลลัพธ์ทันที</p>
+<p>คุณค่าจริงของ Plugin คือ <b>ความสม่ำเสมอ</b> — ถ้าทั้งทีมติดตั้ง Plugin เดียวกัน ทุกคนจะได้ผลลัพธ์ “เสียงเดียวกัน ฟอร์แมตเดียวกัน คุณภาพเดียวกัน” ไม่ต่างคนต่างพิมพ์คำสั่งเอง</p>
+<h3>Skills — สอนงานเฉพาะทาง</h3>
+<p><b>Skills</b> คือการสอน Cowork ให้รู้ “วิธีทำงานแบบของคุณ” เช่น ฟอร์แมตรายงานประจำองค์กร มาตรฐานการตั้งชื่อ หรือขั้นตอนเฉพาะที่ต้องทำตามทุกครั้ง</p>
+<h3>Scheduled Tasks — ให้งานรันเอง</h3>
+<p>ตั้งเวลาให้ Cowork ทำงานอัตโนมัติ เช่น สรุปรายงานทุกเช้าวันจันทร์ หรือจัดไฟล์ที่เข้ามาใหม่ทุกสิ้นวัน — งานบางอย่าง “รันเองตอนคุณหลับ” ได้</p>
+<div class="callout lab">🧪 <b>Lab 4 — Plugin สรุปประชุม</b><br>ติดตั้ง plugin สรุปการประชุม แล้วป้อน transcript จริง ดูว่าได้โครงสร้าง: ประเด็นหลัก / การตัดสินใจ / สิ่งที่ต้องทำ / ร่างอีเมลติดตามผล ออกมาด้วยคำสั่งเดียว</div>`},
+
+    {id:'m6',icon:'📂',dur:'45 นาที',title:'งานจริงในชีวิตประจำวัน',
+     goal:['ทำงานไฟล์และเอกสารแบบเป็นชุด','วิจัยและวิเคราะห์ข้อมูลปริมาณมากให้เป็นข้อสรุป','ออกแบบเวิร์กโฟลว์ผสมแบบครบวงจร'],
+     body:`<h3>งานไฟล์ & เอกสาร</h3>
+<ul>
+<li>แปลง PDF / ภาพ เป็นตารางข้อมูลที่ใช้ต่อได้</li>
+<li>รวม-แยกเอกสาร จัดฟอร์แมตให้สม่ำเสมอ</li>
+<li>เปลี่ยนชื่อและจัดหมวดไฟล์เป็นชุดใหญ่</li>
+</ul>
+<h3>วิจัย & วิเคราะห์ปริมาณมาก</h3>
+<p>Cowork อ่านข้อมูลจากหลายแหล่ง แล้ว <b>สังเคราะห์เป็นข้อสรุป</b> ได้ เช่น อ่านรายงาน 20 ไฟล์ แล้วสรุปแนวโน้มและประเด็นร่วม พร้อมอ้างอิงว่ามาจากไฟล์ไหน</p>
+<h3>เวิร์กโฟลว์ผสม</h3>
+<p>งานจริงมักหลายขั้น Cowork ทำต่อเนื่องได้: <b>ดึงข้อมูล → วิเคราะห์ → ออกรายงาน/สไลด์</b> ในการทำงานเซสชันเดียว</p>
+<div class="callout lab">🧪 <b>Capstone Lab — workflow ของคุณเอง</b><br>เลือกงานที่คุณทำซ้ำ ๆ ทุกสัปดาห์มา 1 อย่าง แล้วให้ Cowork ทำให้เสร็จตั้งแต่ต้นจนได้ผลลัพธ์ที่ส่งได้จริง — นี่คือชิ้นงานที่คุณจะนำไปใช้ต่อหลังคอร์ส</div>`},
+
+    {id:'m7',icon:'🛡️',dur:'20 นาที',title:'ทำงานอย่างมีความรับผิดชอบ',
+     goal:['เข้าใจขอบเขตปลอดภัยจาก sandbox และ permissions','รู้ว่างานแบบไหนควรนั่งดูใกล้ ๆ และแบบไหนปล่อยได้','ตระหนักเรื่องความเป็นส่วนตัวของข้อมูล'],
+     body:`<h3>Sandbox & Permissions = ขอบเขตปลอดภัย</h3>
+<p>กำหนดให้ Cowork เข้าถึงเฉพาะโฟลเดอร์ที่จำเป็น และให้สิทธิ์เท่าที่งานต้องการ เป็นการป้องกันความผิดพลาดกับไฟล์สำคัญ</p>
+<h3>ดูใกล้ ๆ vs ปล่อยให้รันเอง</h3>
+<ul>
+<li><b>ควรนั่งดู:</b> งานที่กระทบไฟล์สำคัญ งานที่ลบ/แก้ทับของเดิม งานครั้งแรกที่ยังไม่มั่นใจ</li>
+<li><b>ปล่อยได้:</b> งานในโฟลเดอร์ฝึก งานที่สร้างไฟล์ใหม่โดยไม่แตะของเดิม งานที่ทำซ้ำจนวางใจแล้ว</li>
+</ul>
+<h3>ความเป็นส่วนตัวของข้อมูล</h3>
+<p>ระวังไฟล์ที่มีข้อมูลส่วนบุคคลหรือข้อมูลลับ พิจารณาก่อนนำเข้าสู่การประมวลผล และทำงานบนสำเนาเมื่อไม่แน่ใจ</p>
+<div class="callout tip">⭐ <b>หลักง่าย ๆ:</b> เริ่มจากสิทธิ์น้อย ๆ ทำงานบนสำเนา และเก็บไฟล์ต้นฉบับสำคัญไว้นอก sandbox</div>`},
+
+    {id:'m8',icon:'🧭',dur:'15 นาที',title:'แก้ปัญหา & ก้าวต่อไป',
+     goal:['รับมือปัญหาที่พบบ่อยได้','จำ Best Practices การสั่งงานให้แม่น','วางโรดแมปต่อยอด workflow ของตัวเอง'],
+     body:`<h3>ปัญหาที่พบบ่อย</h3>
+<ul>
+<li><b>Cowork เข้าไฟล์ไม่ได้</b> → ตรวจว่าโฟลเดอร์อยู่ในขอบเขตที่อนุญาตและให้สิทธิ์ครบ</li>
+<li><b>ผลลัพธ์ไม่ตรงใจ</b> → คำสั่งกว้างไป ลองระบุผลลัพธ์ให้ชัด หรือ steer แก้เฉพาะจุด</li>
+<li><b>งานหลายขั้นหลุดทิศ</b> → แบ่งงานเป็นช่วง ตรวจทีละช่วงก่อนไปต่อ</li>
+</ul>
+<h3>Best Practices</h3>
+<ul>
+<li>สั่งงานแบบบอกผลลัพธ์ + บริบทที่ดี</li>
+<li>เริ่มงานใหม่ในโฟลเดอร์ฝึกก่อนใช้จริง</li>
+<li>เปลี่ยนงานซ้ำ ๆ ให้เป็น Plugin / Skill / Scheduled Task</li>
+</ul>
+<h3>โรดแมปต่อไป</h3>
+<p>เลือกงานประจำของคุณ 3 อย่าง แล้วค่อย ๆ ย้ายเข้ามาให้ Cowork ช่วย เริ่มจากงานเสี่ยงต่ำ เก็บชิ้นที่เวิร์กไว้เป็น Skill ของทีม — นี่คือจุดเริ่มของระบบงานที่ AI ช่วยจริง</p>
+<div class="callout">🎉 <b>ยินดีด้วย!</b> คุณพร้อมใช้ Claude Cowork ในงานประจำสัปดาห์แรกแล้ว ทำแบบทดสอบเพื่อรับใบประกาศได้เลย</div>`}
+  ],
+  quiz:[
+    {q:'Claude Cowork ต่างจาก Chat อย่างไรมากที่สุด?',o:['Cowork ตอบเร็วกว่า','Cowork ทำงานกับไฟล์/โฟลเดอร์บนเครื่องจริง ไม่ใช่แค่สนทนา','Cowork ใช้ฟรีไม่ต้องสมัคร','Cowork ใช้ได้เฉพาะบนมือถือ'],a:1},
+    {q:'“Task Loop” ของ Cowork คือลำดับใด?',o:['สั่งงาน → วางแผน → ลงมือทำ → steer','ดาวน์โหลด → ติดตั้ง → ล็อกอิน → ออก','พิมพ์ → คัดลอก → วาง → บันทึก','ค้นหา → อ่าน → ลบ → ปิด'],a:0},
+    {q:'โฟลเดอร์ “sandbox” มีไว้เพื่ออะไร?',o:['เพิ่มความเร็วอินเทอร์เน็ต','จำกัดขอบเขตให้ Cowork เข้าถึงไฟล์อย่างปลอดภัย','เก็บไฟล์ขยะ','สำรองข้อมูลอัตโนมัติ'],a:1},
+    {q:'การสั่งงาน Cowork ที่ดีควรเน้นอะไร?',o:['สั่งทีละขั้นตอนละเอียดที่สุด','บอก “ผลลัพธ์ที่อยากได้” แล้วให้ Claude คิดวิธีเอง','ใช้คำสั่งภาษาอังกฤษเท่านั้น','สั่งให้สั้นที่สุดโดยไม่ต้องมีบริบท'],a:1},
+    {q:'อะไรคือ “หัวใจ” ที่กำหนดคุณภาพผลลัพธ์ของ Cowork?',o:['สีของธีม','บริบท (ไฟล์/โฟลเดอร์) ที่ให้เข้าถึง','ความเร็ว CPU','จำนวนปลั๊กอินที่ติดตั้ง'],a:1},
+    {q:'คุณค่าหลักของการที่ทั้งทีมใช้ Plugin เดียวกันคือ?',o:['ประหยัดพื้นที่เก็บข้อมูล','ได้ผลลัพธ์เสียงเดียวกัน ฟอร์แมตเดียวกัน คุณภาพสม่ำเสมอ','ทำให้แอปเปิดเร็วขึ้น','ไม่ต้องใช้อินเทอร์เน็ต'],a:1},
+    {q:'Scheduled Tasks ใช้ทำอะไร?',o:['ตั้งเวลาให้ Cowork ทำงานอัตโนมัติตามรอบ','ตั้งเวลาปิดเครื่อง','เตือนนัดหมายส่วนตัว','จัดเรียงไอคอนหน้าจอ'],a:0},
+    {q:'งานแบบใด “ควรนั่งดูใกล้ ๆ” มากที่สุด?',o:['สร้างไฟล์ใหม่ในโฟลเดอร์ฝึก','งานที่ลบหรือแก้ทับไฟล์สำคัญของเดิม','จัดเรียงรูปในโฟลเดอร์ทดสอบ','สรุปบันทึกประชุมเป็นไฟล์ใหม่'],a:1},
+    {q:'เมื่อผลลัพธ์ยังไม่ตรงใจ วิธีที่ดีที่สุดคือ?',o:['สั่งใหม่ทั้งหมดตั้งแต่ต้นทุกครั้ง','บอกแก้เฉพาะจุด ให้ Cowork ปรับต่อจากของเดิม','ปิดแอปแล้วเปิดใหม่','เปลี่ยนไปใช้ Chat แทน'],a:1},
+    {q:'หลักการ “ทำงานอย่างรับผิดชอบ” ข้อใดถูกต้อง?',o:['ให้สิทธิ์ทุกอย่างไว้ก่อนเพื่อความสะดวก','เริ่มจากสิทธิ์น้อย ทำงานบนสำเนา เก็บต้นฉบับไว้นอก sandbox','นำไฟล์ลับเข้าประมวลผลได้เสมอ','ไม่ต้องตรวจผลลัพธ์เลย'],a:1}
+  ]
+};
+
+// ---- router state ----
+let view='home'; // home | lesson | quiz | cert
+let curMod=0, sidebarOpen=false;
+const root=document.getElementById('app');
+
+const totalMods=COURSE.modules.length;
+function pct(){return Math.round(state.done.length/totalMods*100)}
+function isDone(id){return state.done.includes(id)}
+function markDone(id){if(!isDone(id)){state.done.push(id);saveState(state)}}
+
+function go(v,i){view=v;if(i!=null)curMod=i;sidebarOpen=false;window.scrollTo(0,0);render()}
+
+// ---- templates ----
+function topbar(){
+  return `<header class="glass sticky top-0 z-30 flex items-center justify-between px-4 md:px-6 h-16 shadow-sm">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSb()" class="md:hidden text-xl">☰</button>
+      <div class="orange-grad text-white font-bold rounded-xl w-10 h-10 flex items-center justify-center text-sm shadow">SP</div>
+      <div class="leading-tight">
+        <div class="text-[.62rem] text-gray-400 font-medium">Supachoke Academy</div>
+        <div class="font-bold text-gray-800 text-sm md:text-base">Claude Cowork Workshop</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:flex flex-col items-end leading-tight">
+        <span class="text-xs text-gray-500">ความคืบหน้า</span>
+        <span class="font-bold orange-text text-sm">${pct()}%</span>
+      </div>
+      <div class="w-24 hidden sm:block"><div class="progress-track"><div class="progress-fill" style="width:${pct()}%"></div></div></div>
+      <div class="orange-grad text-white rounded-full w-9 h-9 flex items-center justify-center font-bold text-sm">${(state.name||'S').charAt(0).toUpperCase()}</div>
+    </div>
+  </header>`;
+}
+
+function sidebar(){
+  const items=COURSE.modules.map((m,i)=>`
+    <div class="nav-item ${view==='lesson'&&curMod===i?'active':''}" onclick="go('lesson',${i})">
+      <span class="check-dot ${isDone(m.id)?'orange-grad text-white':'bg-peach'}">${isDone(m.id)?'✓':i+1}</span>
+      <span class="flex-1">${m.title}</span>
+    </div>`).join('');
+  return `<div class="sidebar-wrap ${sidebarOpen?'open':''}" onclick="if(event.target===this)toggleSb()">
+    <aside class="glass w-[270px] rounded-2xl p-4 m-3 md:m-0 md:rounded-none md:bg-white md:h-[calc(100vh-4rem)] md:sticky md:top-16 overflow-y-auto scroll-thin">
+      <div class="nav-item ${view==='home'?'active':''}" onclick="go('home')"><span>🏠</span><span class="flex-1">หน้าหลัก</span></div>
+      <div class="text-[.7rem] font-bold text-gray-400 px-3 mt-4 mb-1">บทเรียน</div>
+      ${items}
+      <div class="text-[.7rem] font-bold text-gray-400 px-3 mt-4 mb-1">ประเมินผล</div>
+      <div class="nav-item ${view==='quiz'?'active':''}" onclick="go('quiz')"><span>📝</span><span class="flex-1">แบบทดสอบ</span></div>
+      <div class="nav-item ${view==='cert'?'active':''}" onclick="go('cert')"><span>🏆</span><span class="flex-1">ใบประกาศ</span></div>
+      <div class="mt-6 text-center text-[.7rem] text-gray-400">เวอร์ชัน 1.0.0 · © Supachoke</div>
+    </aside>
+  </div>`;
+}
+
+function homeView(){
+  const cards=COURSE.modules.map((m,i)=>`
+    <div class="mod-card fade-in" style="animation-delay:${i*.04}s" onclick="go('lesson',${i})">
+      <div class="flex items-start justify-between mb-3">
+        <div class="text-3xl">${m.icon}</div>
+        <span class="pill ${isDone(m.id)?'':' '}" style="background:${isDone(m.id)?'#D1FAE5':'#FEF3C7'};color:${isDone(m.id)?'#059669':'#D97706'}">${isDone(m.id)?'✓ เรียนแล้ว':'รอเรียน'}</span>
+      </div>
+      <div class="text-xs text-gray-400 mb-1">บทที่ ${i+1} · ${m.dur}</div>
+      <h3 class="font-bold text-gray-800 text-lg leading-snug">${m.title}</h3>
+    </div>`).join('');
+  return `<div class="fade-in">
+    <div class="orange-grad rounded-3xl p-8 md:p-10 text-white shadow-lg relative overflow-hidden">
+      <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10"></div>
+      <div class="absolute -right-4 bottom-0 w-28 h-28 rounded-full bg-white/10"></div>
+      <div class="relative">
+        <span class="pill bg-white/25 text-white">🤝 Hands-on Workshop</span>
+        <h1 class="text-2xl md:text-4xl font-bold mt-4 leading-tight">${COURSE.title}</h1>
+        <p class="mt-3 text-white/90 max-w-2xl">${COURSE.subtitle}</p>
+        <div class="flex flex-wrap gap-3 mt-6">
+          <button class="btn-ghost" onclick="go('lesson',0)">▶ เริ่มเรียนบทที่ 1</button>
+          ${state.done.length>0?`<button class="bg-white/20 text-white border border-white/40 rounded-xl px-6 py-3 font-semibold" onclick="resumeNext()">เรียนต่อ →</button>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+      ${stat('📚',totalMods,'บทเรียน','#EDE9FE','#7C3AED')}
+      ${stat('✅',state.done.length,'เรียนจบแล้ว','#D1FAE5','#059669')}
+      ${stat('📝',COURSE.quiz.length,'ข้อสอบ','#DBEAFE','#1D4ED8')}
+      ${stat('⏱️','~3.5','ชม. (โดยรวม)','#FFEDD5','#C2410C')}
+    </div>
+    <div class="flex items-center gap-2 mt-8 mb-4">
+      <span class="text-xl">📖</span><h2 class="font-bold text-gray-800 text-lg flex-1">บทเรียนทั้งหมด</h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>
+  </div>`;
+}
+function stat(icon,num,label,bg,col){
+  return `<div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm">
+    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg mb-2" style="background:${bg}">${icon}</div>
+    <div class="text-2xl md:text-3xl font-bold text-gray-800">${num}</div>
+    <div class="text-xs text-gray-500" style="color:${col}">${label}</div>
+  </div>`;
+}
+
+function lessonView(){
+  const m=COURSE.modules[curMod];
+  const goals=m.goal.map(g=>`<li>${g}</li>`).join('');
+  const prev=curMod>0, next=curMod<totalMods-1;
+  return `<div class="fade-in max-w-3xl mx-auto">
+    <div class="flex items-center gap-2 text-sm text-gray-400 mb-2"><span onclick="go('home')" class="cursor-pointer hover:text-orange-500">หน้าหลัก</span> / <span>บทที่ ${curMod+1}</span></div>
+    <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm">
+      <div class="flex items-center gap-4 mb-5">
+        <div class="text-4xl">${m.icon}</div>
+        <div><div class="text-xs text-gray-400">บทที่ ${curMod+1} · ${m.dur}</div><h1 class="text-xl md:text-2xl font-bold text-gray-800">${m.title}</h1></div>
+      </div>
+      <div class="rounded-2xl p-5 mb-2" style="background:#FFF7ED">
+        <div class="font-bold text-gray-700 mb-2">🎯 จุดประสงค์การเรียนรู้</div>
+        <ul class="lesson-body">${goals}</ul>
+      </div>
+      <div class="lesson-body">${m.body}</div>
+      <label class="flex items-center gap-3 mt-6 p-4 rounded-2xl cursor-pointer" style="background:${isDone(m.id)?'#D1FAE5':'#FEF3C7'}">
+        <input type="checkbox" ${isDone(m.id)?'checked':''} onchange="toggleDone('${m.id}')" class="w-5 h-5 accent-orange-500">
+        <span class="font-semibold text-gray-700">${isDone(m.id)?'เรียนบทนี้จบแล้ว ✓':'ทำเครื่องหมายว่าเรียนบทนี้จบ'}</span>
+      </label>
+    </div>
+    <div class="flex justify-between gap-3 mt-5">
+      <button class="btn-ghost ${prev?'':'opacity-40 pointer-events-none'}" onclick="go('lesson',${curMod-1})">← บทก่อนหน้า</button>
+      ${next?`<button class="btn-primary" onclick="nextLesson()">บทถัดไป →</button>`:`<button class="btn-primary" onclick="go('quiz')">ไปทำแบบทดสอบ 📝</button>`}
+    </div>
+  </div>`;
+}
+
+// ---- quiz ----
+let quizAns=Array(COURSE.quiz.length).fill(null), quizSubmitted=false;
+function quizView(){
+  if(quizSubmitted) return quizResult();
+  const qs=COURSE.quiz.map((item,qi)=>{
+    const opts=item.o.map((o,oi)=>`<button class="quiz-opt ${quizAns[qi]===oi?'sel':''}" onclick="pick(${qi},${oi})">${o}</button>`).join('');
+    return `<div class="bg-white rounded-3xl p-6 shadow-sm mb-5 fade-in">
+      <div class="font-bold text-gray-800 mb-4"><span class="orange-text">ข้อ ${qi+1}.</span> ${item.q}</div>${opts}
+    </div>`;
+  }).join('');
+  const answered=quizAns.filter(a=>a!==null).length;
+  return `<div class="fade-in max-w-3xl mx-auto">
+    <div class="orange-grad rounded-3xl p-7 text-white shadow-lg mb-6">
+      <h1 class="text-2xl font-bold">📝 แบบทดสอบท้ายคอร์ส</h1>
+      <p class="text-white/90 mt-1">ทำให้ครบ ${COURSE.quiz.length} ข้อ · ผ่านเกณฑ์ที่ 70% เพื่อรับใบประกาศ</p>
+      <div class="mt-4"><div class="progress-track bg-white/30"><div class="progress-fill" style="width:${answered/COURSE.quiz.length*100}%"></div></div>
+      <div class="text-sm mt-1">ตอบแล้ว ${answered}/${COURSE.quiz.length} ข้อ</div></div>
+    </div>
+    ${qs}
+    <button class="btn-primary w-full ${answered<COURSE.quiz.length?'opacity-50 pointer-events-none':''}" onclick="submitQuiz()">ส่งคำตอบ</button>
+  </div>`;
+}
+function quizResult(){
+  let correct=0;
+  COURSE.quiz.forEach((item,i)=>{if(quizAns[i]===item.a)correct++});
+  const score=Math.round(correct/COURSE.quiz.length*100);
+  const pass=score>=70;
+  state.quizScore=score;saveState(state);
+  const review=COURSE.quiz.map((item,i)=>{
+    const opts=item.o.map((o,oi)=>{
+      let c='quiz-opt';
+      if(oi===item.a)c+=' correct';
+      else if(quizAns[i]===oi)c+=' wrong';
+      return `<div class="${c}">${o} ${oi===item.a?'✓':(quizAns[i]===oi?'✗':'')}</div>`;
+    }).join('');
+    return `<div class="bg-white rounded-3xl p-6 shadow-sm mb-4"><div class="font-bold text-gray-800 mb-3"><span class="orange-text">ข้อ ${i+1}.</span> ${item.q}</div>${opts}</div>`;
+  }).join('');
+  return `<div class="fade-in max-w-3xl mx-auto">
+    <div class="bg-white rounded-3xl p-8 shadow-sm text-center mb-6">
+      <div class="text-5xl mb-3">${pass?'🎉':'💪'}</div>
+      <h1 class="text-2xl font-bold text-gray-800">${pass?'ยินดีด้วย! คุณผ่านแล้ว':'อีกนิดเดียว!'}</h1>
+      <div class="text-6xl font-bold orange-text my-4">${score}%</div>
+      <p class="text-gray-500">ตอบถูก ${correct} จาก ${COURSE.quiz.length} ข้อ</p>
+      <div class="flex justify-center gap-3 mt-6">
+        <button class="btn-ghost" onclick="retryQuiz()">ทำใหม่อีกครั้ง</button>
+        ${pass?`<button class="btn-primary" onclick="go('cert')">รับใบประกาศ 🏆</button>`:`<button class="btn-primary" onclick="go('home')">ทบทวนบทเรียน</button>`}
+      </div>
+    </div>
+    <h2 class="font-bold text-gray-700 mb-3">📋 เฉลย</h2>${review}
+  </div>`;
+}
+
+// ---- certificate ----
+function certView(){
+  const passed=(state.quizScore||0)>=70;
+  if(!passed) return `<div class="fade-in max-w-xl mx-auto bg-white rounded-3xl p-10 shadow-sm text-center">
+    <div class="text-5xl mb-4">🔒</div>
+    <h1 class="text-xl font-bold text-gray-800">ใบประกาศยังไม่ปลดล็อก</h1>
+    <p class="text-gray-500 mt-2 mb-6">ทำแบบทดสอบให้ผ่าน 70% ก่อนเพื่อรับใบประกาศนะครับ</p>
+    <button class="btn-primary" onclick="go('quiz')">ไปทำแบบทดสอบ</button>
+  </div>`;
+  const today=new Date().toLocaleDateString('th-TH-u-ca-buddhist',{year:'numeric',month:'long',day:'numeric'});
+  return `<div class="fade-in max-w-2xl mx-auto">
+    <div class="mb-4 flex gap-2 no-print">
+      <input id="nameIn" value="${state.name||''}" oninput="setName(this.value)" placeholder="พิมพ์ชื่อของคุณบนใบประกาศ" class="flex-1 px-4 py-3 rounded-xl border border-orange-200 focus:outline-none focus:border-orange-500">
+      <button class="btn-primary" onclick="window.print()">🖨️ พิมพ์</button>
+    </div>
+    <div id="cert" class="bg-white rounded-3xl p-8 md:p-12 shadow-lg text-center border-4" style="border-color:#F97316">
+      <div class="orange-grad text-white font-bold rounded-2xl w-16 h-16 flex items-center justify-center text-xl mx-auto shadow">SP</div>
+      <div class="text-sm text-gray-400 mt-4 tracking-widest">SUPACHOKE ACADEMY</div>
+      <div class="text-xs text-gray-400 mb-6">ใบประกาศนียบัตร · CERTIFICATE OF COMPLETION</div>
+      <p class="text-gray-500">ขอมอบใบประกาศนี้เพื่อรับรองว่า</p>
+      <h1 class="text-3xl md:text-4xl font-bold orange-text my-4">${state.name||'ผู้เรียน'}</h1>
+      <p class="text-gray-500">ได้สำเร็จการอบรมหลักสูตร</p>
+      <h2 class="text-xl md:text-2xl font-bold text-gray-800 my-3">Claude Cowork Workshop</h2>
+      <p class="text-gray-500 max-w-md mx-auto text-sm">ผ่านการเรียนรู้ครบทั้ง ${totalMods} บทเรียน และผ่านแบบทดสอบด้วยคะแนน ${state.quizScore}%</p>
+      <div class="flex justify-around items-end mt-10">
+        <div class="text-center"><div class="font-bold text-gray-700 border-t-2 border-gray-300 pt-2 px-6">${today}</div><div class="text-xs text-gray-400 mt-1">วันที่</div></div>
+        <div class="text-center"><div class="font-bold orange-text border-t-2 border-orange-300 pt-2 px-6">Supachoke</div><div class="text-xs text-gray-400 mt-1">ผู้อำนวยการหลักสูตร</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ---- actions ----
+function render(){
+  let content='';
+  if(view==='home')content=homeView();
+  else if(view==='lesson')content=lessonView();
+  else if(view==='quiz')content=quizView();
+  else if(view==='cert')content=certView();
+  root.innerHTML=topbar()+`<div class="flex-1 flex max-w-7xl w-full mx-auto">${sidebar()}<main class="flex-1 p-4 md:p-8 min-w-0">${content}</main></div>`;
+}
+function toggleSb(){sidebarOpen=!sidebarOpen;render()}
+function toggleDone(id){isDone(id)?(state.done=state.done.filter(x=>x!==id),saveState(state)):markDone(id);render()}
+function nextLesson(){markDone(COURSE.modules[curMod].id);go('lesson',curMod+1)}
+function resumeNext(){const i=COURSE.modules.findIndex(m=>!isDone(m.id));go('lesson',i<0?0:i)}
+function pick(qi,oi){if(quizSubmitted)return;quizAns[qi]=oi;render()}
+function submitQuiz(){quizSubmitted=true;window.scrollTo(0,0);render()}
+function retryQuiz(){quizAns=Array(COURSE.quiz.length).fill(null);quizSubmitted=false;window.scrollTo(0,0);render()}
+function setName(v){state.name=v;saveState(state)}
+
+render();
+</script>
+</body>
+</html>
